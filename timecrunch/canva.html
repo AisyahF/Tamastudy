@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tamastudy - Pixel Focus App</title>
+    <!-- Load Tailwind CSS --><script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load a pixelated font (Press Start 2P) --><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <!-- Load Phosphor Icons for game UI elements --><script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        /* Custom CSS to enforce pixel aesthetic and gradient */
+        :root {
+            /* Design Colors */
+            --bg-start-color: #6a11cb;
+            --bg-end-color: #2575fc;
+            --panel-light: #C0C8E0; /* Light grayish-blue for panels */
+            --panel-dark: #665C92;  /* Darker muted purple for panels */
+            --text-color: #2c2c2c;
+            --pixel-shadow-color: rgba(0, 0, 0, 0.4);
+        }
+
+
+        /* Set the pixel font for the entire body */
+        body, button, input {
+            font-family: 'Press Start 2P', system-ui, sans-serif;
+            color: var(--text-color);
+            /* Updated background: A soft periwinkle that blends with your gradient and panels */
+            background-color: #CCCCFF; /* A gentle, desaturated light purple/blue */
+            min-height: 100vh;
+        }
+
+
+        /* Generic pixel-style box for all panels */
+        .pixel-box {
+            border: 4px solid var(--text-color);
+            border-radius: 8px; /* Slight rounding */
+            box-shadow: 6px 6px 0px 0px var(--pixel-shadow-color);
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+        /* Active state for buttons */
+        .pixel-box:active {
+            box-shadow: 2px 2px 0px 0px var(--pixel-shadow-color);
+            transform: translate(4px, 4px);
+        }
+
+
+        /* Custom style for the main pet area background */
+        /* Retaining this as it has a specific background image from your design */
+        .pet-area-bg {
+            background-image: url("https://placehold.co/400x400/C0C8E0/FFFFFF/png?text=Cloud+Sky+Background");
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+
+
+        /* Timer/Progress Bar Styling */
+        .timer-ring {
+            width: 150px;
+            height: 150px;
+            border: 8px solid var(--panel-dark);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+        }
+
+
+        /* Hide the main app page initially */
+        #main-app {
+            display: none;
+        }
+
+
+        /* Styling for the progress bar to mimic the pixel design */
+        .progress-bar-container {
+            border: 2px solid var(--text-color);
+            border-radius: 4px;
+            background-color: #eee;
+            height: 12px;
+            overflow: hidden;
+            box-shadow: inset 1px 1px 0px 0px var(--pixel-shadow-color);
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background-color: var(--panel-dark);
+            width: 50%; /* Example starting width */
+        }
+       
+        /* Input styling to match pixel aesthetic */
+        .pixel-input {
+            font-family: 'Press Start 2P', system-ui, sans-serif;
+            font-size: 0.75rem; /* text-xs */
+            padding: 8px; /* p-2 */
+            background-color: #F8F8F8;
+            border: 2px solid var(--text-color);
+            border-radius: 4px;
+            color: var(--text-color);
+        }
+        /* Checkbox styling */
+        .pixel-checkbox {
+            appearance: none;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid white;
+            background-color: var(--panel-dark);
+            cursor: pointer;
+            box-shadow: 1px 1px 0px 0px rgba(0, 0, 0, 0.5);
+            margin-right: 0.75rem;
+            position: relative;
+        }
+        .pixel-checkbox:checked {
+            background-color: #4CAF50; /* Green check */
+        }
+        .pixel-checkbox:checked::after {
+            content: '✓';
+            font-size: 0.75rem;
+            color: white;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            line-height: 1;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex items-center justify-center min-h-screen">
+
+
+    <!-- COVER PAGE --><div id="cover-page" class="w-full max-w-lg text-center p-12 md:p-20 transition-opacity duration-500" style="background: linear-gradient(135deg, #7F00FF, #E100FF, #00C9FF);">
+        <!-- Central Pixel Graphic --><div class="inline-block p-4 border-4 border-white rounded-full bg-white bg-opacity-10 shadow-lg mb-8">
+            <div class="border-4 border-white rounded-full p-8">
+                <!-- Placeholder for the pixel cat icon --><svg class="w-32 h-32 md:w-40 md:h-40 fill-white" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                    <!-- A simple pixelated cat/creature shape --><rect x="5" y="0" width="1" height="1"></rect>
+                    <rect x="10" y="0" width="1" height="1"></rect>
+                    <rect x="4" y="1" width="2" height="1"></rect>
+                    <rect x="9" y="1" width="2" height="1"></rect>
+                    <rect x="5" y="2" width="6" height="1"></rect>
+                    <rect x="3" y="3" width="10" height="1"></rect>
+                    <rect x="3" y="4" width="10" height="1"></rect>
+                    <rect x="3" y="5" width="10" height="1"></rect>
+                    <rect x="3" y="6" width="10" height="1"></rect>
+                    <rect x="4" y="7" width="2" height="1"></rect>
+                    <rect x="9" y="7" width="2" height="1"></rect>
+                    <rect x="3" y="8" width="10" height="1"></rect>
+                    <rect x="3" y="9" width="10" height="1"></rect>
+                    <rect x="3" y="10" width="2" height="1"></rect>
+                    <rect x="11" y="10" width="2" height="1"></rect>
+                    <rect x="3" y="11" width="10" height="1"></rect>
+                    <rect x="4" y="12" width="8" height="1"></rect>
+                    <rect x="5" y="13" width="6" height="1"></rect>
+                    <rect x="6" y="14" width="4" height="1"></rect>
+                </svg>
+            </div>
+        </div>
+
+
+        <h1 class="text-white text-5xl md:text-7xl mb-12" style="text-shadow: 4px 4px 0px rgba(0,0,0,0.3);">TAMASTUDY</h1>
+
+
+        <div class="flex justify-center space-x-4">
+            <!-- Start Button --><button id="start-button" onclick="startApp()" class="pixel-box bg-white px-8 py-4 text-xl md:text-2xl hover:bg-gray-100 transition-colors">
+                Start
+            </button>
+            <!-- Settings Button (Gear Icon) --><button class="pixel-box bg-white px-4 py-4 text-xl hover:bg-gray-100 transition-colors">
+                <i class="ph ph-gear-six text-2xl" style="display: block;"></i>
+            </button>
+        </div>
+    </div>
+    <!-- END COVER PAGE --><!-- MAIN APP PAGE --><div id="main-app" class="w-full h-full max-w-6xl p-4 md:p-8" style="min-height: 80vh;">
+        <div class="grid grid-cols-12 gap-4 md:gap-8">
+
+
+            <!-- COLUMN 1 (Panels) --><div class="col-span-12 lg:col-span-3 space-y-4 md:space-y-8">
+               
+                <!-- Leader Board Panel - HIDDEN POP-UP --><div id="leaderboard-panel" class="pixel-box bg-[--panel-light] p-4 relative" style="display: none;">
+                    <button class="absolute top-1 right-1 text-sm" onclick="togglePanel('leaderboard-panel')"><i class="ph ph-x text-base"></i></button>
+                    <h2 class="text-xl mb-4 font-bold">
+                        Leader Board
+                    </h2>
+                    <ol class="list-none space-y-2 text-sm">
+                        <li class="p-2 bg-[--panel-dark] text-white rounded-md">1. Aamna (900 Pts)</li>
+                        <li class="p-2 bg-[--panel-dark] text-white rounded-md">2. Manahil (850 Pts)</li>
+                        <li class="p-2 bg-[--panel-dark] text-white rounded-md">3. Christina (800 Pts)</li>
+                        <li class="p-2 bg-[--panel-dark] text-white rounded-md">4. Leyan (750 Pts)</li>
+                    </ol>
+                </div>
+
+
+                <!-- Food Inventory Panel - HIDDEN POP-UP --><div id="food-inventory-panel" class="pixel-box bg-[--panel-light] p-4 relative" style="display: none;">
+                    <button class="absolute top-1 right-1 text-sm" onclick="togglePanel('food-inventory-panel')"><i class="ph ph-x text-base"></i></button>
+                    <h2 class="text-lg mb-4 font-bold">Food Inventory</h2>
+                    <div class="flex space-x-4 text-3xl justify-center">
+                        <span title="Matcha Latte">☕</span>
+                        <span title="Pizza Slice">🍕</span>
+                        <span title="Strawberry">🍓</span>
+                        <span title="Carrot">🥕</span>
+                    </div>
+                </div>
+
+
+                <!-- People List Panel - HIDDEN POP-UP --><div id="people-list-panel" class="pixel-box bg-[--panel-light] p-4 relative" style="display: none;">
+                    <button class="absolute top-1 right-1 text-sm" onclick="togglePanel('people-list-panel')"><i class="ph ph-x text-base"></i></button>
+                    <h2 class="text-lg mb-4 font-bold">Classmates</h2>
+                    <p class="text-xs mb-3 text-gray-700 font-bold">Your ID:</p>
+                    <p id="people-user-id" class="text-xs font-mono break-all mb-4 bg-[--panel-dark] text-white p-2 rounded-md">Loading...</p>
+                    <p class="text-xs mb-2 font-bold">Connected Users (Mock Data):</p>
+                    <ul id="people-list" class="list-none space-y-2 text-xs max-h-48 overflow-y-auto">
+                        <li class="p-2 bg-gray-400 text-white rounded-md">User A (Online)</li>
+                        <li class="p-2 bg-gray-400 text-white rounded-md">User B (Online)</li>
+                        <li class="p-2 bg-gray-400 text-white rounded-md">User C (Offline)</li>
+                    </ul>
+                </div>
+            </div>
+
+
+            <!-- COLUMN 2 (Main Pet Area) --><div class="col-span-12 lg:col-span-5">
+                <div class="pixel-box pet-area-bg bg-[--panel-light] h-full p-4 flex flex-col justify-between relative">
+                    <!-- Top Bar: Time and Icons --><div class="flex justify-between items-start mb-4">
+                        <div class="text-left">
+                            <!-- Current time and date (now dynamic) --><h3 id="current-time" class="text-4xl font-bold">09:00</h3>
+                            <p id="current-date" class="text-xs">Loading...</p>
+                        </div>
+                        <div class="flex flex-col items-end space-y-1 text-2xl">
+                            <!-- Crown (Leaderboard) --><button onclick="togglePanel('leaderboard-panel')" class="text-gray-700 hover:text-[--panel-dark] transition-colors p-1 -mt-1 -mr-1 rounded" title="View Leaderboard">
+                                <i class="ph ph-crown"></i>
+                            </button>
+                            <!-- Users Icon (People List) --><button onclick="window.togglePanel('people-list-panel')" class="text-gray-700 hover:text-[--panel-dark] transition-colors p-1 -mt-1 -mr-1 rounded" title="View Classmates">
+                                <i class="ph ph-users"></i>
+                            </button>
+                            <!-- User Icon (Display User ID) --><div class="text-sm flex items-center space-x-1">
+                                <i class="ph ph-user text-gray-700"></i>
+                                <span id="user-id-display" class="text-xs font-mono truncate max-w-[80px]">...</span>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- Pet Status: Hearts & Placeholder --><div class="text-center my-4">
+                        <div class="flex justify-center space-x-2 mb-4 text-2xl">
+                            <i class="ph ph-heart-fill text-red-600"></i>
+                            <i class="ph ph-heart-fill text-red-600"></i>
+                            <i class="ph ph-heart-fill text-red-600"></i>
+                            <i class="ph ph-heart text-gray-400"></i>
+                            <i class="ph ph-heart text-gray-400"></i>
+                        </div>
+                        <!-- Pet Image: Use the user-provided sprite --><img id="pet-image" src="uploaded:image_a5351c.png-fa565a15-c361-4834-b596-5de5c209233c"
+                             alt="Pixel Pet (Charmander)"
+                             class="mx-auto w-32 h-32 image-rendering-pixelated"
+                             onerror="this.onerror=null;this.src='https://placehold.co/128x128/FF9900/FFFFFF/png?text=Pet+Load+Error';">
+                    </div>
+
+
+                    <!-- Action Buttons --><div class="flex justify-center space-x-2 mt-4">
+                        <button onclick="togglePanel('food-inventory-panel')" class="pixel-box bg-[--panel-dark] text-white px-4 py-2 text-sm">Feed</button>
+                        <button class="pixel-box bg-[--panel-dark] text-white px-4 py-2 text-sm">Inv</button>
+                        <button class="pixel-box bg-[--panel-dark] text-white px-4 py-2 text-sm">Shop</button>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- COLUMN 3 (Tasks & Timer) --><div class="col-span-12 lg:col-span-4 space-y-4 md:space-y-8">
+                <!-- Tasks Panel --><div class="pixel-box bg-[--panel-dark] text-white p-4">
+                    <h2 class="text-xl mb-4 font-bold">Tasks</h2>
+                   
+                    <!-- Dynamic Task List powered by Firestore --><div id="tasks-list" class="space-y-3 mb-4 max-h-40 overflow-y-auto">
+                        <p class="text-sm text-gray-300">Loading tasks...</p>
+                    </div>
+                   
+                    <!-- Add New Task Input --><div class="flex mt-4 space-x-2">
+                        <input type="text" id="new-task-input" placeholder="Add a new task..." class="pixel-input flex-grow text-xs text-black" style="min-height: 32px;">
+                        <button onclick="addTask()" class="pixel-box bg-[--panel-light] text-[--text-color] px-3 py-1 text-sm">Add</button>
+                    </div>
+                </div>
+
+
+                <!-- Timer & Progress Panel --><div class="bg-transparent text-[--panel-dark] p-4 text-center">
+                    <div class="timer-ring">
+                        <span id="study-timer" class="text-4xl font-bold">09:00</span>
+                    </div>
+
+
+                    <div class="mt-8">
+                        <p class="text-sm mb-2">Progress Bar</p>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill" style="width: 50%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+    <!-- END MAIN APP PAGE --><script type="module">
+        // Import Firebase modules
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, addDoc, setDoc, deleteDoc, onSnapshot, collection, query, updateDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+
+        // Global variables for Firebase services
+        let db;
+        let auth;
+        let userId = null;
+        let isAuthReady = false;
+
+
+        const coverPage = document.getElementById('cover-page');
+        const mainApp = document.getElementById('main-app');
+        const currentTimeDisplay = document.getElementById('current-time');
+        const currentDateDisplay = document.getElementById('current-date');
+        const tasksList = document.getElementById('tasks-list');
+        const newTaskInput = document.getElementById('new-task-input');
+        const userIdDisplay = document.getElementById('user-id-display');
+        const peopleUserIdDisplay = document.getElementById('people-user-id');
+
+
+        // --- UTILITY FUNCTIONS ---
+
+
+        /**
+         * Function to convert a number to its ordinal suffix (1st, 2nd, 3rd, 4th...)
+         */
+        function getOrdinalSuffix(n) {
+            if (n > 3 && n < 21) return 'th';
+            switch (n % 10) {
+                case 1: return 'st';
+                case 2: return 'nd';
+                case 3: return 'rd';
+                default: return 'th';
+            }
+        }
+
+
+        /**
+         * Function to update time and date displays (Tells the current time and date)
+         */
+        function updateTime() {
+            const now = new Date();
+           
+            // Format time (HH:MM)
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const timeString = `${hours}:${minutes}`;
+
+
+            // Format date (e.g., Nov 22nd, 2025)
+            const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const month = monthNames[now.getMonth()];
+            const day = now.getDate();
+            const year = now.getFullYear();
+           
+            const dateString = `${month} ${day}${getOrdinalSuffix(day)}, ${year}`;
+
+
+            currentTimeDisplay.textContent = timeString;
+            currentDateDisplay.textContent = dateString;
+        }
+
+
+        /**
+         * Function to toggle the visibility of a panel element
+         * MUST be exposed to the window object for HTML onclicks to work.
+         */
+        window.togglePanel = function(id) {
+            const panel = document.getElementById(id);
+            if (panel) {
+                panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+            }
+        }
+       
+        // --- FIREBASE SETUP & AUTHENTICATION ---
+
+
+        async function setupFirebase() {
+            try {
+                // Global variables provided by the canvas environment
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+                const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+                const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+
+                if (!firebaseConfig || !firebaseConfig.apiKey) {
+                    console.error("Firebase configuration is missing or invalid.");
+                    return;
+                }
+
+
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+
+                // Authentication listener and initialization
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        isAuthReady = true;
+                       
+                        // Display the truncated User ID
+                        const truncatedId = userId.substring(0, 4) + '...';
+                        userIdDisplay.textContent = truncatedId;
+                        peopleUserIdDisplay.textContent = userId;
+
+
+                        console.log(`Authenticated with userId: ${userId}`);
+                       
+                        // Start real-time listeners for data once authenticated
+                        listenForTasks();
+                    } else {
+                        // Attempt to sign in if not already signed in
+                        if (initialAuthToken) {
+                            await signInWithCustomToken(auth, initialAuthToken);
+                        } else {
+                            // If token is missing, sign in anonymously (less secure but works for testing)
+                            await signInAnonymously(auth);
+                        }
+                    }
+                });
+
+
+            } catch (error) {
+                console.error("Error setting up Firebase:", error);
+            }
+        }
+
+
+        // --- FIRESTORE TASK MANAGEMENT ---
+
+
+        /**
+         * Gets the Firestore collection reference for the user's private tasks.
+         */
+        function getTasksCollectionRef() {
+            if (!db || !userId) {
+                console.error("Firestore or User ID not ready.");
+                return null;
+            }
+            const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+            // Path: /artifacts/{appId}/users/{userId}/tasks
+            return collection(db, `artifacts/${appId}/users/${userId}/tasks`);
+        }
+
+
+        /**
+         * Renders the current list of tasks to the UI.
+         * @param {Array<Object>} tasks - Array of task objects from Firestore.
+         */
+        function renderTasks(tasks) {
+            tasksList.innerHTML = '';
+            if (tasks.length === 0) {
+                tasksList.innerHTML = '<p class="text-sm text-gray-300">No tasks yet! Add one above.</p>';
+                return;
+            }
+
+
+            // Client-side sorting as orderBy() can require indexes
+            tasks.sort((a, b) => a.completed - b.completed || a.timestamp - b.timestamp);
+
+
+            tasks.forEach(task => {
+                const li = document.createElement('li');
+                li.className = `flex items-center text-sm ${task.completed ? 'opacity-50 line-through' : ''}`;
+                li.setAttribute('data-id', task.id);
+
+
+                // Checkbox for completion
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.className = 'pixel-checkbox';
+                checkbox.checked = task.completed;
+                checkbox.onclick = () => window.toggleTaskCompletion(task.id, !task.completed);
+
+
+                // Task text
+                const textSpan = document.createElement('span');
+                textSpan.textContent = task.text;
+                textSpan.classList.add('flex-grow');
+
+
+                // Delete button
+                const deleteButton = document.createElement('button');
+                deleteButton.innerHTML = `<i class="ph ph-trash text-base text-red-400 hover:text-red-500"></i>`;
+                deleteButton.title = "Delete Task";
+                deleteButton.classList.add('ml-2', 'p-1');
+                deleteButton.onclick = () => window.deleteTask(task.id);
+
+
+                li.appendChild(checkbox);
+                li.appendChild(textSpan);
+                li.appendChild(deleteButton);
+                tasksList.appendChild(li);
+            });
+        }
+
+
+        /**
+         * Sets up a real-time listener for tasks in Firestore.
+         */
+        function listenForTasks() {
+            const tasksRef = getTasksCollectionRef();
+            if (!tasksRef) return;
+
+
+            // Using onSnapshot for real-time updates
+            onSnapshot(tasksRef, (snapshot) => {
+                const tasks = [];
+                snapshot.forEach(doc => {
+                    tasks.push({ id: doc.id, ...doc.data() });
+                });
+                renderTasks(tasks);
+            }, (error) => {
+                console.error("Error listening to tasks:", error);
+                tasksList.innerHTML = '<p class="text-sm text-red-400">Error loading tasks.</p>';
+            });
+        }
+
+
+        /**
+         * Adds a new task to Firestore.
+         * MUST be exposed to the window object for HTML onclicks to work.
+         */
+        window.addTask = async function() {
+            const taskText = newTaskInput.value.trim();
+            if (taskText === "" || !isAuthReady) return;
+
+
+            try {
+                const tasksRef = getTasksCollectionRef();
+                await addDoc(tasksRef, {
+                    text: taskText,
+                    completed: false,
+                    timestamp: Date.now()
+                });
+                newTaskInput.value = ''; // Clear input
+            } catch (e) {
+                console.error("Error adding document: ", e);
+            }
+        }
+
+
+        /**
+         * Toggles the completion status of a task.
+         */
+        window.toggleTaskCompletion = async function(taskId, completedStatus) {
+            if (!isAuthReady) return;
+
+
+            try {
+                const tasksRef = getTasksCollectionRef();
+                const taskDoc = doc(tasksRef, taskId);
+                await updateDoc(taskDoc, {
+                    completed: completedStatus
+                });
+            } catch (e) {
+                console.error("Error updating task: ", e);
+            }
+        }
+
+
+        /**
+         * Deletes a task from Firestore.
+         */
+        window.deleteTask = async function(taskId) {
+            if (!isAuthReady) return;
+
+
+            try {
+                const tasksRef = getTasksCollectionRef();
+                const taskDoc = doc(tasksRef, taskId);
+                await deleteDoc(taskDoc);
+            } catch (e) {
+                console.error("Error deleting task: ", e);
+            }
+        }
+       
+        // --- INITIALIZATION ---
+       
+        // Function to handle the transition from cover to main app
+        window.startApp = function() {
+            // Hide cover page and show main app
+            coverPage.style.display = 'none';
+            mainApp.style.display = 'grid'; // Use grid for the main layout
+           
+            // Re-center the body content for the main app layout
+            document.body.classList.remove('items-center', 'justify-center');
+            document.body.classList.add('lg:items-start', 'lg:justify-start');
+
+
+            updateTime();
+            setInterval(updateTime, 1000); // Start the clock
+        }
+
+
+
+
+        window.onload = function() {
+            coverPage.style.background = 'linear-gradient(135deg, #7F00FF, #E100FF, #00C9FF)'; // Ensure cover background is set
+            coverPage.style.display = 'block';
+            mainApp.style.display = 'none';
+            updateTime(); // Show current time immediately on load (though hidden)
+            setupFirebase(); // Start Firebase setup and authentication
+        }
+
+
+    </script>
+
+    <!-- Additional interactive enhancements: animations, overlay panels, local task fallback -->
+    <style>
+        /* Pet click bounce */
+        .pet-bounce {
+            animation: pet-bounce 450ms ease forwards;
+        }
+        @keyframes pet-bounce {
+            0% { transform: translateY(0) scale(1); }
+            30% { transform: translateY(-12px) scale(1.06); }
+            60% { transform: translateY(0) scale(0.98); }
+            100% { transform: translateY(0) scale(1); }
+        }
+
+        /* Floating label for +XP / +HP */
+        .floating-label {
+            position: absolute;
+            pointer-events: none;
+            font-size: 12px;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 1px 1px 0 rgba(0,0,0,0.6);
+            transform: translate(-50%, 0);
+            animation: float-up 900ms ease forwards;
+        }
+        @keyframes float-up {
+            0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -40px) scale(0.9); }
+        }
+
+        /* Overlay used when panels open */
+        #panel-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.45);
+            display: none;
+            z-index: 40;
+        }
+
+        /* Start button pulse to invite click */
+        @keyframes pulse-slow { 0% { transform: scale(1); } 50% { transform: scale(1.04);} 100% { transform: scale(1); } }
+        #start-button:hover { transform: scale(1.03); }
+        #start-button.pulsing { animation: pulse-slow 2000ms infinite; }
+    </style>
+
+    <script>
+        // Enhanced interactions and graceful local fallback for tasks when Firebase is not configured.
+
+        (function() {
+            const petImage = document.getElementById('pet-image');
+            const progressFill = document.querySelector('.progress-bar-fill');
+            const startButton = document.getElementById('start-button');
+
+            // Create overlay for panels
+            function ensureOverlay() {
+                let overlay = document.getElementById('panel-overlay');
+                if (!overlay) {
+                    overlay = document.createElement('div');
+                    overlay.id = 'panel-overlay';
+                    document.body.appendChild(overlay);
+                }
+                return overlay;
+            }
+
+            // Replace togglePanel with enhanced version that also toggles an overlay
+            if (window.togglePanel) {
+                const _orig = window.togglePanel;
+                window.togglePanel = function(id) {
+                    _orig(id);
+                    const panel = document.getElementById(id);
+                    const overlay = ensureOverlay();
+                    if (panel && panel.style.display === 'block') {
+                        overlay.style.display = 'block';
+                        overlay.onclick = () => {
+                            panel.style.display = 'none';
+                            overlay.style.display = 'none';
+                        };
+                    } else {
+                        overlay.style.display = 'none';
+                    }
+                };
+            }
+
+            // ESC key closes any open panels and hides overlay
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    const panels = ['leaderboard-panel','food-inventory-panel','people-list-panel'];
+                    panels.forEach(id => {
+                        const p = document.getElementById(id);
+                        if (p) p.style.display = 'none';
+                    });
+                    const overlay = document.getElementById('panel-overlay');
+                    if (overlay) overlay.style.display = 'none';
+                }
+            });
+
+            // Pet click: playful bounce + floating +XP
+            if (petImage) {
+                petImage.style.cursor = 'pointer';
+                petImage.addEventListener('click', (evt) => {
+                    // bounce
+                    petImage.classList.remove('pet-bounce');
+                    // force reflow to restart animation
+                    void petImage.offsetWidth;
+                    petImage.classList.add('pet-bounce');
+
+                    // floating label
+                    const rect = petImage.getBoundingClientRect();
+                    const label = document.createElement('div');
+                    label.className = 'floating-label';
+                    label.style.left = (rect.left + rect.width/2) + 'px';
+                    label.style.top = (rect.top + 8) + 'px';
+                    label.textContent = '+5 XP';
+                    document.body.appendChild(label);
+                    setTimeout(() => label.remove(), 1000);
+                });
+            }
+
+            // Feed button increases progress bar as a simple visual reward
+            const feedBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Feed');
+            if (feedBtn && progressFill) {
+                feedBtn.addEventListener('click', () => {
+                    let current = parseFloat(progressFill.style.width) || parseFloat(getComputedStyle(progressFill).width) / parseFloat(getComputedStyle(progressFill.parentElement).width) * 100 || 50;
+                    // If style.width is '50%' it parses as NaN with parseFloat above sometimes — handle both cases
+                    if (String(progressFill.style.width).includes('%')) {
+                        current = parseFloat(progressFill.style.width);
+                    }
+                    if (isNaN(current)) current = 50;
+                    const next = Math.min(100, current + 10);
+                    progressFill.style.width = next + '%';
+
+                    // small floating text near Feed button
+                    const rect = feedBtn.getBoundingClientRect();
+                    const label = document.createElement('div');
+                    label.className = 'floating-label';
+                    label.style.left = (rect.left + rect.width/2) + 'px';
+                    label.style.top = (rect.top - 8) + 'px';
+                    label.textContent = '+10 HP';
+                    document.body.appendChild(label);
+                    setTimeout(() => label.remove(), 1000);
+                });
+            }
+
+            // Make Start button keyboard accessible and add subtle pulsing
+            if (startButton) {
+                startButton.setAttribute('aria-label','Start Tamastudy');
+                startButton.classList.add('pulsing');
+                startButton.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        startButton.click();
+                    }
+                });
+            }
+
+            // Local tasks fallback if Firebase isn't configured/available
+            function initLocalTasksFallback() {
+                if (window.db) return; // Firebase present, no fallback needed
+
+                // Provide a small set of mock tasks and override task handlers
+                window._localTasks = [
+                    { id: 'local-1', text: 'Study Algebra - 25m', completed: false, timestamp: Date.now() - 10000 },
+                    { id: 'local-2', text: 'Read Chemistry Notes', completed: false, timestamp: Date.now() - 5000 },
+                ];
+
+                function renderLocal() {
+                    // Reuse renderTasks function by supplying the same data shape
+                    if (typeof renderTasks === 'function') {
+                        renderTasks(window._localTasks.map(t => ({ ...t })));
+                        return;
+                    }
+                    // Basic fallback render if renderTasks isn't available
+                    const tasksList = document.getElementById('tasks-list');
+                    if (!tasksList) return;
+                    tasksList.innerHTML = '';
+                    window._localTasks.forEach(task => {
+                        const li = document.createElement('div');
+                        li.textContent = task.text + (task.completed ? ' (done)' : '');
+                        tasksList.appendChild(li);
+                    });
+                }
+
+                window.addTask = function() {
+                    const input = document.getElementById('new-task-input');
+                    if (!input) return;
+                    const text = input.value.trim();
+                    if (!text) return;
+                    const id = 'local-' + (Date.now());
+                    window._localTasks.push({ id, text, completed: false, timestamp: Date.now() });
+                    input.value = '';
+                    renderLocal();
+                };
+
+                window.toggleTaskCompletion = function(taskId, completedStatus) {
+                    const t = window._localTasks.find(x => x.id === taskId);
+                    if (t) t.completed = completedStatus;
+                    renderLocal();
+                };
+
+                window.deleteTask = function(taskId) {
+                    window._localTasks = window._localTasks.filter(x => x.id !== taskId);
+                    renderLocal();
+                };
+
+                // Render initial local tasks
+                renderLocal();
+            }
+
+            // Run fallback init after short timeout if Firebase didn't initialize
+            setTimeout(() => {
+                if (!window.db) initLocalTasksFallback();
+            }, 900);
+
+        })();
+    </script>
+
+</body>
+</html>

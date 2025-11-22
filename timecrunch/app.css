@@ -1,0 +1,131 @@
+:root {
+    /* Colors */
+    --bg-page: #E9E6FF;           /* page background */
+    --panel-light: #C0C8E0;       /* light panel */
+    --panel-dark: #665C92;        /* dark panel */
+    --text-color: #2c2c2c;        /* general text */
+    --pixel-shadow: rgba(0,0,0,0.4); /* box shadow */
+}
+
+body, button, input {
+    font-family: 'Press Start 2P', system-ui, sans-serif;
+    color: var(--text-color);
+    background: var(--bg-page);
+    margin: 0;
+    padding: 0;
+}
+
+/* Pixelated boxes for panels and buttons */
+.pixel-box {
+    border: 4px solid var(--text-color);
+    border-radius: 8px;
+    box-shadow: 6px 6px 0px 0px var(--pixel-shadow);
+    transition: transform 0.08s, box-shadow 0.08s;
+    background-clip: padding-box;
+    background-color: var(--panel-light);
+}
+.pixel-box:active {
+    transform: translate(4px,4px);
+    box-shadow: 2px 2px 0px 0px var(--pixel-shadow);
+}
+
+/* Pet area background */
+.pet-area-bg {
+    background-image: url("https://www.vecteezy.com/vector-art/23330830-blue-sky-background-in-pixel-art-style");
+    background-size: cover;
+    background-position: center;
+    border-radius: 8px;
+}
+
+/* Timer ring */
+.timer-ring {
+    width: 150px;
+    height: 150px;
+    border: 8px solid var(--panel-dark);
+    border-radius: 9999px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:0 auto;
+}
+
+/* Progress bar */
+.progress-bar-container {
+    border: 2px solid var(--text-color);
+    border-radius: 6px;
+    background: #f3f3f3;
+    height: 12px;
+    overflow:hidden;
+}
+.progress-bar-fill {
+    height:100%;
+    background: var(--panel-dark);
+    width:50%;
+}
+
+/* Inputs */
+.pixel-input {
+    padding: 8px;
+    background: #fff;
+    border: 2px solid var(--text-color);
+    border-radius: 4px;
+    font-size: 0.75rem;
+    color: var(--text-color);
+}
+
+/* Pixel checkboxes */
+.pixel-checkbox {
+    appearance: none;
+    width: 1rem; height: 1rem;
+    border-radius: 2px;
+    border: 2px solid #fff;
+    background: var(--panel-dark);
+    cursor: pointer;
+    position: relative;
+}
+.pixel-checkbox:checked { background: #4CAF50; }
+.pixel-checkbox:checked::after {
+    content: '✓';
+    color:#fff;
+    font-size:0.75rem;
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+}
+
+/* Pet animation */
+.pet-bounce {
+    animation: pet-bounce 0.45s ease forwards;
+}
+@keyframes pet-bounce {
+    0% { transform: translateY(0) scale(1); }
+    30% { transform: translateY(-12px) scale(1.06); }
+    60% { transform: translateY(0) scale(0.98); }
+    100% { transform: translateY(0) scale(1); }
+}
+
+/* Floating labels for XP/points */
+.floating-label {
+    position: absolute;
+    font-size: 12px;
+    font-weight:700;
+    color:#fff;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.6);
+    transform: translate(-50%, 0);
+    animation: float-up 0.9s ease forwards;
+    z-index: 60;
+    pointer-events:none;
+}
+@keyframes float-up {
+    from { opacity:1; transform: translate(-50%, 0) scale(1); }
+    to   { opacity:0; transform: translate(-50%, -40px) scale(0.92); }
+}
+
+/* Scrollable panels */
+#tasks-list {
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+/* Responsive tweaks */
+@media (min-width: 1024px) {
+    .pet-area-bg { max-height: 640px; }
+}

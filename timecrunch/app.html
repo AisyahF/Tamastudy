@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tamastudy — Clean</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Pixel font -->
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+  <!-- Phosphor icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <!-- ===========================
+       Variables & core styles
+       ============================ -->
+  <style>
+    :root{
+      --panel-light: #C0C8E0;
+      --panel-dark: #665C92;
+      --text-color: #2c2c2c;
+      --pixel-shadow: rgba(0,0,0,0.4);
+    }
+
+    body, button, input { 
+      font-family: 'Press Start 2P', system-ui, sans-serif;
+      color: var(--text-color);
+      background: #E9E6FF;
+    }
+
+    .pixel-box {
+      border: 4px solid var(--text-color);
+      border-radius: 8px;
+      box-shadow: 6px 6px 0px 0px var(--pixel-shadow);
+      transition: transform .08s, box-shadow .08s;
+      background-clip: padding-box;
+    }
+    .pixel-box:active {
+      transform: translate(4px,4px);
+      box-shadow: 2px 2px 0px 0px var(--pixel-shadow);
+    }
+
+    .pet-area-bg {
+      background-image: url(background.jpg);
+      background-size: cover;
+      background-position: center;
+      border-radius: 8px;
+    }
+
+    .timer-ring {
+    width: 220px;   /* was 150px */
+    height: 220px;  /* was 150px */
+    border: 8px solid var(--panel-dark);
+    border-radius: 9999px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:0 auto;
+}
+
+    .time-panel {
+        background-color: white;      /* white background */
+        border-radius: 6px;           /* rounded corners */
+        padding: 8px;                 /* internal spacing */
+        box-shadow: 2px 2px 0px rgba(0,0,0,0.2); /* optional pixel-style shadow */
+    }
+
+
+    .progress-bar-container {
+      border: 2px solid var(--text-color);
+      border-radius: 6px;
+      background: #f3f3f3;
+      height: 12px;
+      overflow:hidden;
+    }
+    .progress-bar-fill { height:100%; background:var(--panel-dark); width:50%; }
+
+    .pixel-input {
+      padding: 8px;
+      background: #fff;
+      border: 2px solid var(--text-color);
+      border-radius: 4px;
+      font-size: .75rem;
+    }
+
+    .pixel-checkbox {
+      appearance: none;
+      width: 1rem; height: 1rem;
+      border-radius: 2px;
+      border: 2px solid #fff;
+      background: var(--panel-dark);
+      cursor: pointer;
+      position: relative;
+    }
+    .pixel-checkbox:checked { background: #4CAF50; }
+    .pixel-checkbox:checked::after {
+      content: '✓'; color:#fff; font-size:.75rem;
+      position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    }
+
+    .pet-bounce { animation: pet-bounce .45s ease forwards; }
+    @keyframes pet-bounce {
+      0% { transform: translateY(0) scale(1); }
+      30% { transform: translateY(-12px) scale(1.06); }
+      60% { transform: translateY(0) scale(.98); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    .floating-label {
+      position: absolute;
+      font-size: 12px;
+      font-weight:700;
+      color:#fff;
+      text-shadow: 1px 1px 0 rgba(0,0,0,.6);
+      transform: translate(-50%, 0);
+      animation: float-up .9s ease forwards;
+      z-index: 60;
+      pointer-events:none;
+    }
+    @keyframes float-up {
+      from { opacity:1; transform: translate(-50%, 0) scale(1); }
+      to   { opacity:0; transform: translate(-50%, -40px) scale(.92); }
+    }
+
+  </style>
+</head>
+
+<body class="p-4 md:p-8">
+
+  <div id="main-app" class="max-w-6xl mx-auto w-full">
+    <div class="grid grid-cols-12 gap-4 md:gap-8">
+
+      <!-- LEFT PANELS -->
+      <aside class="col-span-12 lg:col-span-3 space-y-4 md:space-y-6">
+
+        <!-- Leaderboard -->
+        <div id="leaderboard-panel" class="pixel-box bg-[--panel-light] p-4 relative hidden">
+          <button class="absolute top-2 right-2 text-xs" onclick="togglePanel('leaderboard-panel')">
+            <i class="ph ph-x text-base"></i>
+          </button>
+          <h2 class="text-base mb-3 font-bold">Leader Board</h2>
+          <ol class="list-none space-y-2 text-xs">
+            <li class="p-2 bg-[--panel-dark] text-white rounded">1. Aamna (900 pts)</li>
+            <li class="p-2 bg-[--panel-dark] text-white rounded">2. Manahil (850 pts)</li>
+            <li class="p-2 bg-[--panel-dark] text-white rounded">3. Christina (800 pts)</li>
+            <li class="p-2 bg-[--panel-dark] text-white rounded">4. Leyan (750 pts)</li>
+          </ol>
+        </div>
+
+      </aside>
+
+      <!-- ================
+           MAIN PET AREA
+           Now TALLER (max-height: 640px)
+           ================ -->
+      <main class="col-span-12 lg:col-span-6">
+        <div class="pixel-box pet-area-bg p-4 flex flex-col gap-4"
+             style="max-height:640px; overflow:hidden;">
+
+          <!-- Time + Points -->
+         <div class="time-panel">
+            <div class="flex items-start justify-between">
+            <div>
+              <h3 id="current-time" class="text-4xl font-bold">09:00</h3>
+
+              <!-- DATE -->
+              <p id="current-date" class="text-xs">Loading...</p>
+
+              <!-- POINTS DISPLAY -->
+              <p class="text-xs mt-2">
+                Points: <span id="points-display" class="font-bold">0</span>
+              </p>
+            </div>
+
+            <div class="flex flex-col items-end gap-2">
+              <button title="View Leaderboard"
+                      onclick="togglePanel('leaderboard-panel')"
+                      class="text-gray-700 hover:text-[--panel-dark] p-1 rounded text-xl">
+                <i class="ph ph-crown"></i>
+              </button>
+            </div>
+          </div>
+
+
+         </div>
+          
+
+          <!-- Hearts + Pet -->
+          <div class="text-center">
+            <div class="flex justify-center gap-2 mb-3 text-2xl">
+              <i class="ph ph-heart-fill text-red-600"></i>
+              <i class="ph ph-heart-fill text-red-600"></i>
+              <i class="ph ph-heart-fill text-red-600"></i>
+              <i class="ph ph-heart text-gray-400"></i>
+              <i class="ph ph-heart text-gray-400"></i>
+            </div>
+
+            <img id="pet-image" src="petrock.png"
+                 alt="Pixel Pet"
+                 class="mx-auto w-36 h-36 image-rendering-pixelated">
+          </div>
+
+          <!-- Buttons -->
+          <div class="flex justify-center gap-3">
+            <button id="feed-button" class="pixel-box bg-[--panel-dark] text-white w-20 py-2 text-[12px]">Feed</button>
+            <button class="pixel-box bg-[--panel-dark] text-white w-20 py-2 text-[12px]">Inv</button>
+            <button class="pixel-box bg-[--panel-dark] text-white w-20 py-2 text-[12px]">Shop</button>
+          </div>
+
+        </div>
+      </main>
+
+      <!-- RIGHT: TASKS + TIMER -->
+      <section class="col-span-12 lg:col-span-3 space-y-4 md:space-y-6">
+
+       <!-- Column 3: Tasks Panel -->
+<div class="col-span-12 lg:col-span-3">
+    <div class="pixel-box bg-[--panel-dark] text-white p-4 space-y-4 max-h-[400px] overflow-hidden">
+        <h3 class="text-lg font-bold text-[--text-bright]">Tasks</h3>
+
+        <!-- Add Task Input -->
+        <div class="flex space-x-2">
+            <input 
+                id="new-task-input"
+                type="text"
+                placeholder="Write a new task..."
+                class="w-full px-2 py-1 text-sm text-black rounded"
+            >
+            <button id="add-task-btn" class="pixel-box bg-[--panel-light] text-black px-3 py-1 text-sm">
+                Add
+            </button>
+        </div>
+
+        <!-- Upload Task File -->
+        <div>
+            <label class="text-xs opacity-80">Upload tasks (.txt):</label>
+            <input type="file" id="task-file-input" accept=".txt" class="w-full text-xs mt-1">
+        </div>
+
+        <!-- Task List -->
+        <div id="tasks-list" class="space-y-3 mb-4 overflow-y-auto max-h-[250px]">
+            <!-- Starts empty -->
+        </div>
+
+        <p class="text-xs opacity-60">Click a task to complete it and earn points.</p>
+    </div>
+</div>
+
+
+        <!-- TIMER -->
+        <div class="text-[--panel-dark] p-4 text-center">
+          <div class="timer-ring">
+            <span id="study-timer" class="text-4xl font-bold">09:00</span>
+          </div>
+
+          <div class="mt-6">
+            <p class="text-sm mb-2">Progress</p>
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" style="width:50%;"></div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </div>
+
+
+  <!-- ===========================
+       SCRIPT LOGIC
+       ============================ -->
+
+  <script>
+    /* ========= Time ========= */
+    function getOrdinalSuffix(n){
+      if (n > 3 && n < 21) return 'th';
+      switch (n % 10) { case 1: return 'st'; case 2: return 'nd'; case 3: return 'rd'; default: return 'th'; }
+    }
+    function updateTime(){
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2,'0');
+      const mm = String(now.getMinutes()).padStart(2,'0');
+      const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      document.getElementById('current-time').textContent = `${hh}:${mm}`;
+      document.getElementById('current-date').textContent =
+        `${months[now.getMonth()]} ${now.getDate()}${getOrdinalSuffix(now.getDate())}, ${now.getFullYear()}`;
+    }
+    updateTime(); setInterval(updateTime, 1000);
+
+
+    /* ========= Panel toggle (NO GRAY OVERLAY ANYMORE) ========= */
+    window.togglePanel = function(id){
+      const panel = document.getElementById(id);
+      if (!panel) return;
+
+      const isHidden = panel.classList.contains('hidden');
+
+      // close all
+      ['leaderboard-panel'].forEach(pid=>{
+        const p = document.getElementById(pid);
+        p.classList.add('hidden');
+      });
+
+      if (isHidden) panel.classList.remove('hidden');
+    };
+
+
+    /* ========= POINT SYSTEM ========= */
+    const POINTS_KEY = "tamastudy_points";
+    let points = parseInt(localStorage.getItem(POINTS_KEY)) || 0;
+    const pointsDisplay = document.getElementById("points-display");
+    pointsDisplay.textContent = points;
+
+    function addPoints(amount){
+      points += amount;
+      pointsDisplay.textContent = points;
+      localStorage.setItem(POINTS_KEY, points);
+    }
+
+
+    /* ========= Pet interactions ========= */
+    (function(){
+      const pet = document.getElementById('pet-image');
+      const feedBtn = document.getElementById('feed-button');
+      const progressFill = document.querySelector('.progress-bar-fill');
+
+      if (pet){
+        pet.style.cursor = 'pointer';
+        pet.addEventListener('click', ()=>{
+          pet.classList.remove('pet-bounce');
+          void pet.offsetWidth;
+          pet.classList.add('pet-bounce');
+
+          const r = pet.getBoundingClientRect();
+          const label = document.createElement('div');
+          label.className = 'floating-label';
+          label.style.left = (r.left + r.width/2) + 'px';
+          label.style.top  = (r.top + 8) + 'px';
+          label.textContent = '+5 XP';
+          document.body.appendChild(label);
+          setTimeout(()=> label.remove(), 1000);
+        });
+      }
+
+      if (feedBtn && progressFill){
+        feedBtn.addEventListener('click', ()=>{
+          let current = parseFloat(progressFill.style.width);
+          const next = Math.min(100, current + 10);
+          progressFill.style.width = next + '%';
+        });
+      }
+    })();
+
+
+    /* ========= TASKS + Point reward ========= */
+    (function(){
+      const STORAGE_KEY = 'tamastudy_local_tasks_v1';
+
+      function loadTasks(){
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+        catch { return []; }
+      }
+      function saveTasks(t){ localStorage.setItem(STORAGE_KEY, JSON.stringify(t)); }
+
+      let tasks = loadTasks();
+      if (tasks.length === 0){
+        tasks = [
+          { id:'local-1', text:'Study Algebra - 25m', completed:false },
+          { id:'local-2', text:'Read Chemistry Notes', completed:false }
+        ];
+        saveTasks(tasks);
+      }
+
+      const tasksList = document.getElementById('tasks-list');
+
+      function render(){
+        tasksList.innerHTML = '';
+
+        if (!tasks.length){
+          tasksList.innerHTML = '<p class="text-sm text-gray-300">No tasks yet! Add one above.</p>';
+          return;
+        }
+
+        tasks.forEach(t=>{
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-2 text-sm ' + (t.completed ? 'opacity-60 line-through' : '');
+          row.dataset.id = t.id;
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.className = 'pixel-checkbox';
+          cb.checked = t.completed;
+
+          cb.onclick = () => {
+            const wasCompleted = t.completed;
+            t.completed = !t.completed;
+
+            // reward only when changed to completed
+            if (!wasCompleted && t.completed){
+              addPoints(10);
+
+              // floating label
+              const r = cb.getBoundingClientRect();
+              const label = document.createElement('div');
+              label.className = 'floating-label';
+              label.style.left = (r.left + 8) + 'px';
+              label.style.top  = (r.top - 8) + 'px';
+              label.textContent = '+10 pts';
+              document.body.appendChild(label);
+              setTimeout(()=> label.remove(), 1000);
+            }
+
+            saveTasks(tasks);
+            render();
+          };
+
+          const txt = document.createElement('span');
+          txt.className = 'flex-1';
+          txt.textContent = t.text;
+
+          const del = document.createElement('button');
+          del.className = 'ml-2 p-1';
+          del.innerHTML = '<i class="ph ph-trash text-base text-red-400 hover:text-red-500"></i>';
+          del.onclick = () => {
+            tasks = tasks.filter(x => x.id !== t.id);
+            saveTasks(tasks);
+            render();
+          };
+
+          row.appendChild(cb);
+          row.appendChild(txt);
+          row.appendChild(del);
+          tasksList.appendChild(row);
+        });
+      }
+
+      render();
+
+      document.getElementById('add-task-btn').addEventListener('click', ()=>{
+        const input = document.getElementById('new-task-input');
+        const text = input.value.trim();
+        if (!text) return;
+
+        const id = 'local-' + Date.now();
+        tasks.push({ id, text, completed:false });
+        saveTasks(tasks);
+
+        input.value = '';
+        render();
+      });
+    })();
+  </script>
+</body>
+</html>
